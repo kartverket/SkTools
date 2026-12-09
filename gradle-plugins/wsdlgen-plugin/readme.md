@@ -14,6 +14,11 @@ tasks.jar {
 }
 ```
 
+## Remote debug
+For å kunne remote debugge wsdlGen-tasken, så kan man sette `spec.setDebug(true)` i `WsdlGenTask`-klassen.
+Da vil tasken starte en prosess som venter på en remote debugger på port 5005. Man kan da koble til med f.eks IntelliJ IDEA og sette breakpoints i `SKGenWSDL`-klassen.
+
+
 Changelog
 ------------
 ## Unreleased Changes

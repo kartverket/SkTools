@@ -68,8 +68,9 @@ public class WsdlGenTask extends DefaultTask {
             spec.classpath(DependencyUtil.getWsdlGenClasspath(project));
             spec.getMainClass().set("no.statkart.sktools.utils.wsdlgen.SKGenWSDL");
             spec.args("-d", destinationDirectory.get().getAsFile());
-            getLogger().debug("Using WEB_SERVICE_CLASSPATH=\n" + compileClasspath.get().getAsPath());
+            getLogger().info("Using WEB_SERVICE_CLASSPATH=\n{}", compileClasspath.get().getAsPath());
             spec.environment("WEB_SERVICE_CLASSPATH", compileClasspath.get().getAsPath());
+//            spec.setDebug(true); //kommenter inn denne linjen for manuell remote debug
         }).getResult().get().assertNormalExitValue();
     }
 }
