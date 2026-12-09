@@ -180,3 +180,53 @@ subprojects { Project project ->
         ])
     }
 }
+
+
+
+var verifyJava17Bytecode = tasks.register('verifyJava17Bytecode') {
+    dependsOn subprojects.collect { "${it.path}:assemble" }
+
+    doLast {
+        def verify = { InputStream stream, String path ->
+            def input = new DataInputStream(new BufferedInputStream(stream))
+            if (input.readInt() != (0xCAFEBABE as int)) {
+                throw new GradleException("Invalid class file: $path")
+            }
+
+            input.readUnsignedShort() // minor version
+            def major = input.readUnsignedShort()
+
+            if (major != 61) {
+                throw new GradleException(
+                    "$path has class-file version $major; expected 61 (Java 17)"
+                )
+            }
+        }
+
+        subprojects.each { project ->
+            project.fileTree(project.buildDir) {
+                include '**/*.class'
+            }.each { file ->
+                file.withInputStream { verify(it, file.path) }
+            }
+
+            project.fileTree(project.buildDir) {
+                include '**/*.jar'
+            }.each { jarFile ->
+                new java.util.jar.JarFile(jarFile).withCloseable { jar ->
+                    jar.entries().findAll {
+                        !it.directory && it.name.endsWith('.class')
+                    }.each { entry ->
+                        jar.getInputStream(entry).withCloseable {
+                            verify(it, "${jarFile.path}!/${entry.name}")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register('check').configure {
+    dependsOn verifyJava17Bytecode
+}

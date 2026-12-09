@@ -37,10 +37,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
@@ -66,10 +66,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
@@ -80,7 +80,7 @@ jobs:
                 run: chmod +x ./gradlew
 
             -   name: Run tests
-                run: ./gradlew test --continue --stacktrace --warning-mode=all -Psktools_versjon=${{ needs.calculate-version.outputs.version }}
+                run: ./gradlew check --continue --stacktrace --warning-mode=all -Psktools_versjon=${{ needs.calculate-version.outputs.version }}
 
             -   name: Publish Test Report
                 if: ${{ always() }}
@@ -107,10 +107,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
