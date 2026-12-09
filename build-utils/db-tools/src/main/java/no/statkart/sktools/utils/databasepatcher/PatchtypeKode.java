@@ -19,6 +19,7 @@ public class PatchtypeKode {
     public final static PatchtypeKode SCHEMA = new PatchtypeKode("SCHEMA", "Patching av skjema");
 
     /** @deprecated since 1.3 - use {@link #SCHEMA} instead */
+    @Deprecated(since = "1.3")
     public final static PatchtypeKode DATA = new PatchtypeKode("DATA", "Patching av data");
 
     public final static PatchtypeKode INDEX = new PatchtypeKode("INDEX", "Patching av indekser");

@@ -34,7 +34,7 @@ Java 17.
 
 UTF-8 for all kildekode
 
-JDK 17+ / JDK 11
+JDK 25+
 
 
 

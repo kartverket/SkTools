@@ -37,10 +37,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
@@ -66,10 +66,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
@@ -107,10 +107,10 @@ jobs:
             -   name: Checkout repository
                 uses: actions/checkout@v7
 
-            -   name: Sett opp JDK 17 for x64
+            -   name: Set up JDK
                 uses: actions/setup-java@v6
                 with:
-                    java-version: '17'
+                    java-version: '25'
                     distribution: 'temurin'
                     architecture: x64
 
