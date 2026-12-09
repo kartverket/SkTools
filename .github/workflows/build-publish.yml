@@ -80,7 +80,7 @@ jobs:
                 run: chmod +x ./gradlew
 
             -   name: Run tests
-                run: ./gradlew test --continue --stacktrace --warning-mode=all -Psktools_versjon=${{ needs.calculate-version.outputs.version }}
+                run: ./gradlew check --continue --stacktrace --warning-mode=all -Psktools_versjon=${{ needs.calculate-version.outputs.version }}
 
             -   name: Publish Test Report
                 if: ${{ always() }}
