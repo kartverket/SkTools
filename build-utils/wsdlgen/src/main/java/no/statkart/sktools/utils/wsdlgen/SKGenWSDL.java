@@ -6,9 +6,7 @@ import com.sun.xml.ws.api.databinding.DatabindingFactory;
 import com.sun.xml.ws.api.databinding.WSDLGenInfo;
 import com.sun.xml.ws.binding.WebServiceFeatureList;
 import com.sun.xml.ws.db.DatabindingImpl;
-import io.github.classgraph.ClassGraph;
-import io.github.classgraph.ClassInfo;
-import io.github.classgraph.ScanResult;
+import com.google.common.reflect.ClassPath;
 import jakarta.jws.WebService;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
@@ -64,18 +62,24 @@ public class SKGenWSDL {
         DatabindingFactory databindingFactory = DatabindingFactory.newInstance();
         ClassLoader serviceClassLoader = classLoaderFor(classpath);
 
-        try (ScanResult scanResult = new ClassGraph()
-            .enableClasspathEntries(classpath)
-            .enableClassInfo()
-            .enableAnnotationInfo()
-            .enableExternalClasses()
-            .scan()) {
-            for (ClassInfo classInfo : scanResult.getClassesWithAnnotation(WebService.class.getName())) {
-                if (classInfo.isStandardClass()) {
-                    Class<?> wsClass = Class.forName(classInfo.getName(), false, serviceClassLoader);
+        for (ClassPath.ClassInfo classInfo : ClassPath.from(serviceClassLoader).getTopLevelClasses()) {
+            if (classInfo.getName().startsWith("META-INF.")) continue;
+            if (classInfo.getName().startsWith("jakarta.")) continue;
+            final Class<?> wsClass;
+            try {
+                wsClass = classInfo.load();
+            } catch (Error error) {
+                continue; //ignoring linkage errors and class not found errors, as we are scanning the entire classpath and some classes may not be loadable
+            }
+
+            try {
+                if (wsClass.isInterface()) continue;
+                if (wsClass.isAnnotationPresent(WebService.class)) {
                     WSDLResolverAdapter wsdlResolverAdapter = new WSDLResolverAdapter(destination);
                     genWSDL(wsClass, wsdlResolverAdapter, databindingFactory);
                 }
+            } catch (Throwable t) {
+                System.err.println("Error processing class " + classInfo + ": " + t);
             }
         }
     }
@@ -92,7 +96,10 @@ public class SKGenWSDL {
         wsdlGenInfo.setWsdlResolver(wsdlResolver);
         runtime.generateWSDL(wsdlGenInfo);
         for (OutputStream stream : (wsdlResolver.streams)) {
-            stream.close();
+            try {
+                stream.close();
+            } catch (IOException ignored) {
+            }
         }
     }
 
